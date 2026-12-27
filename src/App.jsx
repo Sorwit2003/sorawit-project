@@ -1,9 +1,7 @@
 import { useState } from "react";
-import NavBar from "./components/NavBar";
-import HeroSection from "./components/HeroSection";
+import { NavBar, HeroSection, Footer } from "./components/Sections";
 import ArticleSection from "./components/ArticleSection";
 import ArticleDetail from "./components/ArticleDetail";
-import Footer from "./components/Footer";
 
 function App() {
   const [selectedPost, setSelectedPost] = useState(null);
