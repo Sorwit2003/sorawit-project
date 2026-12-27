@@ -1,17 +1,22 @@
 import { Search } from "lucide-react";
 import BlogCard from "./BlogCard";
+import { blogPosts } from "../data/blogPosts";
 import { useState } from "react";
 import ko1 from "../assets/firsttravelwebsite.jpg";
 import ko2 from "../assets/firstcontentcreator.jpg";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
-const posts = [
-  { id: 1, 
+const myPosts = [
+  
+  { id: 101, 
     category: "Web",
     image: ko1,
     title: "First Travel Website Practice",
     description: "Designing a simple, clean travel website from scratch, and responsive styling.",
     date: "17 December 2026",
+    author: "Sorawit Mahamadaree",
     content: `      I wanted to practice React with something fun, so I built a small travel website that helps people decide where to go next.
 
     The idea
@@ -27,12 +32,13 @@ const posts = [
     I want to improve the mobile design, add a detail page for each place and make loading smoother. This is only my first version, and I am excited to keep building.`,
     
 },
-  { id: 2,
+  { id: 102,
     category: "Content",
     image: ko2,
     title: "My Journey as a Beginner Content Creator", 
     description: "Exploring storytelling, basic editing, and social media strategy from ground up.",
     date: "15 December 2026",
+    author: "Sorawit Mahamadaree",
     content: `      I started making short videos because I wanted to try something new. I had no studio and little experience, just my phone and a few ideas.
 
     Telling a story
@@ -50,13 +56,14 @@ const posts = [
 },
 ];
 
-const categories = ["Highlight", "Web", "Content", "General"];
+const allPosts = [...myPosts, ...blogPosts];
+const categories = ["Highlight", "Web", "Content", "Cat", "Inspiration", "General"];
 
 function ArticleSection({ onSelect }) {
     const [category, setCategory] = useState("Highlight");
     const [search, setSearch] = useState("");
   
-    const filteredPosts = posts.filter(
+    const filteredPosts = allPosts.filter(
       (post) =>
         (category === "Highlight" || post.category === category) &&
         post.title.toLowerCase().includes(search.toLowerCase())
@@ -66,30 +73,45 @@ function ArticleSection({ onSelect }) {
     <section className="mx-auto max-w-[1200px] px-4 py-10">
       <h2 className="mb-6 text-2xl font-semibold">Latest articles</h2>
 
-      <div className="mb-8 flex flex-col gap-4 rounded-2xl bg-[#efeeeb] p-4 md:flex-row-reverse md:justify-between">
-        <label className="flex items-center gap-2 rounded-lg border border-[#dad6d1] bg-white px-4 py-2">
-    
-        <input
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search"
-        className="w-full outline-none"
-/>
-          <Search size={20} className="text-[#75716b]" />
-        </label>
+      <div className="mb-8 flex flex-col gap-4 rounded-2xl bg-[#efeeeb] p-4 md:flex-row-reverse md:items-center md:justify-between">
+    <div className="relative md:w-80">
+    <Input
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+      placeholder="Search"
+      className="h-11 bg-white pr-10"
+    />
+    <Search size={20} className="absolute right-3 top-3 text-[#75716b]" />
+    </div>
 
-        <div className="flex gap-2 overflow-x-auto">
-        {categories.map((name) => (
-  <button
-    key={name}
-    onClick={() => setCategory(name)}
-    className={`cursor-pointer rounded-lg px-4 py-2 ${category === name ? "bg-[#dad6d1]" : "text-[#75716b]"}`}
-  >
-    {name}
-  </button>
-))}
-        </div>
-      </div>
+    {/* มือถือ */}
+    <div className="md:hidden">
+      <p className="mb-1 text-[#75716b]">Category</p>
+      <Select value={category} onValueChange={setCategory}>
+        <SelectTrigger className="w-full bg-white">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {categories.map((name) => (
+            <SelectItem key={name} value={name}>{name}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+
+  {/* Desktop */}
+  <div className="hidden gap-2 md:flex">
+    {categories.map((name) => (
+      <button
+        key={name}
+        onClick={() => setCategory(name)}
+        className={`cursor-pointer rounded-lg px-4 py-2 ${category === name ? "bg-[#dad6d1]" : "text-[#75716b]"}`}
+      >
+        {name}
+      </button>
+    ))}
+  </div>
+</div>
 
       <div className="grid gap-10 md:grid-cols-2 md:gap-5">
         {filteredPosts.map((post) => (
