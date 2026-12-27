@@ -1,6 +1,6 @@
 const comments = [
-    { id: 1, name: "Jacob Lash", date: "12 September 2024 at 18:30", text: "I loved this article! Super interesting." },
-    { id: 2, name: "Ahri", date: "12 September 2024 at 18:30", text: "Such a great read!" },
+    { id: 1, name: "Somchai Jaiyen", date: "12 September 2024 at 18:30", text: "I loved this article! Super interesting." },
+    { id: 2, name: "Janpen Jaidee", date: "12 September 2024 at 18:30", text: "Such a great read!" },
   ];
   
   function CommentList() {

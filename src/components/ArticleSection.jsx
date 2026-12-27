@@ -50,20 +50,21 @@ function ArticleSection({ onSelect }) {
         </Select>
     </div>
 
-  {/* Desktop */}
-  <div className="hidden md:flex space-x-2">
-  {categories.map((name) => (
-    <button
-      key={name}
-      onClick={() => setCategory(name)}
-      className={`cursor-pointer px-4 py-3 transition-colors rounded-sm text-sm text-muted-foreground font-medium ${
-        category === name ? "bg-[#DAD6D1]" : "hover:bg-[#DAD6D1]/50"
-      }`}
-    >
-      {name}
-    </button>
-  ))}
-  </div>
+    {/* Desktop */}
+    <div className="hidden md:flex space-x-2">
+      {categories.map((name) => (
+        <button
+          key={name}
+          onClick={() => setCategory(name)}
+          disabled={category === name}
+          className={`px-4 py-3 rounded-sm text-sm font-medium text-muted-foreground transition-colors ${
+            category === name ? "bg-[#DAD6D1]" : "cursor-pointer hover:bg-[#F9F8F6]"
+          }`}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
 </div>
 
       <div className="grid gap-10 md:grid-cols-2 md:gap-5">
