@@ -1,5 +1,6 @@
 import profile from "../assets/profile.jpg";
 import ArticleActions from "./ArticleActions";
+import ReactMarkdown from "react-markdown";
 
 function ArticleDetail({ post }) {
   return (
@@ -13,7 +14,13 @@ function ArticleDetail({ post }) {
             <span className="text-[#75716b]">{post.date}</span>
           </div>
           <h1 className="mt-4 text-3xl font-semibold md:text-4xl">{post.title}</h1>
-          <p className="mt-6 whitespace-pre-wrap text-[#43403b]">{post.content || post.description}</p>
+          {post.category === "Web" || post.category === "Content" ? (
+            <p className="mt-6 whitespace-pre-wrap text-[#43403b]">{post.content}</p>
+          ) : (
+          <div className="markdown mt-6">
+            <ReactMarkdown>{post.content}</ReactMarkdown>
+          </div>
+          )}
 
           <ArticleActions />
         </article>
