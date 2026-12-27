@@ -1,12 +1,16 @@
 import { useState } from "react";
-import { Menu, X, Linkedin, Github, Mail } from "lucide-react";
 import profile from "../assets/profile.jpg";
+import { Menu, Linkedin, Github, Mail } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function NavBar() {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const loginStyle = "rounded-full border border-[#75716b] bg-white px-7 py-3 font-medium";
-  const signupStyle = "rounded-full bg-[#26231e] px-7 py-3 font-medium text-white";
+  const login = "justify-center rounded-full border border-[#75716b] bg-white px-7 py-3 font-medium";
+  const signup = "justify-center rounded-full bg-[#26231e] px-7 py-3 font-medium text-white";
 
   return (
     <header className="border-b border-[#dad6d1]">
@@ -16,25 +20,20 @@ export function NavBar() {
         </a>
 
         <div className="hidden gap-2 md:flex">
-          <button className={loginStyle}>Log in</button>
-          <button className={signupStyle}>Sign up</button>
+          <button className={login}>Log in</button>
+          <button className={signup}>Sign up</button>
         </div>
 
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden"
-          aria-label={isOpen ? "ปิดเมนู" : "เปิดเมนู"}
-        >
-          {isOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger className="cursor-pointer md:hidden" aria-label="เมนู">
+            <Menu size={24} />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" sideOffset={12} className="flex w-screen flex-col gap-4 rounded-none bg-[#f9f8f6] px-6 py-8">
+            <DropdownMenuItem className={`${login} focus:bg-[#efeeeb]`}>Log in</DropdownMenuItem>
+            <DropdownMenuItem className={`${signup} focus:bg-[#43403b] focus:text-white`}>Sign up</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </nav>
-
-      {isOpen && (
-        <div className="flex flex-col gap-4 border-t border-[#dad6d1] px-6 py-8 md:hidden">
-          <button className={loginStyle}>Log in</button>
-          <button className={signupStyle}>Sign up</button>
-        </div>
-      )}
     </header>
   );
 }
