@@ -1,21 +1,34 @@
-import { X } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 function AuthModal({ onClose }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4">
-      <div className="relative w-full max-w-md rounded-2xl bg-[#f9f8f6] p-10 text-center">
-        <button onClick={onClose} aria-label="ปิด" className="absolute right-4 top-4 cursor-pointer">
-          <X size={20} />
-        </button>
-        <h2 className="text-3xl font-semibold">Create an account to continue</h2>
-        <button className="mt-6 rounded-full bg-[#26231e] px-8 py-3 text-white">
+    <AlertDialog open onOpenChange={(open) => !open && onClose()}>
+      <AlertDialogContent className="bg-[#f9f8f6] p-8">
+        <AlertDialogHeader>
+          <AlertDialogTitle className="text-2xl font-semibold">
+            Create an account to continue
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            กรุณาเข้าสู่ระบบก่อนกดไลก์หรือแสดงความคิดเห็น
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+
+        <button className="rounded-full bg-[#26231e] px-8 py-3 text-white">
           Create account
         </button>
-        <p className="mt-6 text-sm text-[#75716b]">
-          Already have an account? <a href="#" className="text-[#26231e] underline">Log in</a>
+        <p className="text-center text-sm">
+          Already have an account? <a href="#" className="underline">Log in</a>
         </p>
-      </div>
-    </div>
+        <AlertDialogCancel className="w-full rounded-full">ปิด</AlertDialogCancel>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
