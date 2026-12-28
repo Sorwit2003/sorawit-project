@@ -6,6 +6,9 @@ import NotFoundPage from "./pages/NotFoundPage";
 import { Toaster } from "@/components/ui/sonner";
 import SignUpPage from "./pages/SignUpPage";
 import LoginPage from "./pages/LoginPage";
+import MemberLayout from "./pages/MemberLayout";
+import ProfilePage from "./pages/ProfilePage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 function LandingPage() {
   const navigate = useNavigate();
@@ -36,6 +39,10 @@ function App() {
     <BrowserRouter>
       <NavBar />
       <Routes>
+      <Route element={<MemberLayout />}>
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+      </Route>
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<LandingPage />} />
