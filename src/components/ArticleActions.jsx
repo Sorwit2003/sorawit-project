@@ -3,14 +3,18 @@ import { Copy, Smile } from "lucide-react";
 import AuthModal from "./AuthModal";
 import CommentList from "./CommentList";
 import ShareButtons from "./ShareButtons";
+import { toast } from "sonner";
 
 function ArticleActions() {
   const [showModal, setShowModal] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   async function copyLink() {
-    await navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success("Copied!", { description: "คัดลอกลิงก์บทความแล้ว" });
+    } catch {
+      toast.error("คัดลอกลิงก์ไม่สำเร็จ");
+    }
   }
 
   const pill = "flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#75716b] bg-white px-8 py-3";
@@ -24,7 +28,7 @@ function ArticleActions() {
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <button onClick={copyLink} className={pill}>
-            <Copy size={20} /> {copied ? "Copied!" : "Copy link"}
+          <Copy size={20} /> Copy link
           </button>
           <ShareButtons />
         </div>

@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { Search } from "lucide-react";
 import BlogCard from "./BlogCard";
+import SearchBox from "./SearchBox";
 import { blogPosts } from "../data/blogPosts";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const categories = ["Highlight", "Web", "Content", "Cat", "Inspiration", "General"];
@@ -15,7 +14,6 @@ const formatDate = (date) =>
 
 function ArticleSection({ onSelect }) {
   const [category, setCategory] = useState("Highlight");
-  const [search, setSearch] = useState("");
   const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -53,27 +51,24 @@ function ArticleSection({ onSelect }) {
     setPage(1);
     setVisibleCount(2);
     setHasMore(true);
-  
   }
 
   const myPosts = blogPosts
     .filter((post) => category === "Highlight" || post.category === category)
     .map((post) => ({ ...post, key: `local-${post.id}` }));
 
-    const serverPosts = posts
+  const serverPosts = posts
     .filter((post) => !localTitles.has(post.title))
     .map((post) => ({ ...post, key: `server-${post.id}`, date: formatDate(post.date) }));
 
-  const shownPosts = [...myPosts, ...serverPosts].filter((post) =>
-    post.title.toLowerCase().includes(search.toLowerCase())
-  );
+  const shownPosts = [...myPosts, ...serverPosts];
   const canFetch = !localOnly.includes(category) && hasMore;
 
   function showMore() {
     const nextCount = visibleCount + 6;
     setVisibleCount(nextCount);
     if (nextCount > shownPosts.length && canFetch) {
-      setPage((p) => p + 1); // ข้อมูลในมือไม่พอ จึงโหลดจาก Server
+      setPage((p) => p + 1);
     }
   }
 
@@ -82,10 +77,7 @@ function ArticleSection({ onSelect }) {
       <h2 className="mb-6 text-2xl font-semibold">Latest articles</h2>
 
       <div className="mb-8 flex flex-col gap-4 rounded-2xl bg-[#efeeeb] p-4 md:flex-row-reverse md:items-center md:justify-between">
-        <div className="relative md:w-80">
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search" className="h-12 bg-white pr-10" />
-          <Search size={20} className="absolute right-3 top-3.5 text-[#75716b]" />
-        </div>
+        <SearchBox />
 
         <div className="w-full md:hidden">
           <p className="mb-1 text-[#75716b]">Category</p>
@@ -118,7 +110,7 @@ function ArticleSection({ onSelect }) {
       </div>
 
       <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-5">
-      {shownPosts.slice(0, visibleCount).map((post) => (
+        {shownPosts.slice(0, visibleCount).map((post) => (
           <BlogCard
             key={post.key}
             image={post.image}
