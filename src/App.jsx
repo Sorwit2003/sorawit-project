@@ -6,6 +6,10 @@ import ViewPostPage from "./pages/ViewPostPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import SignUpPage from "./pages/SignUpPage";
 import LoginPage from "./pages/LoginPage";
+import MemberLayout from "./pages/MemberLayout";
+import ProfilePage from "./pages/ProfilePage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
+import AdminApp from "./admin/AdminApp";
 
 function LandingPage() {
   const navigate = useNavigate();
@@ -32,12 +36,14 @@ function Site() {
     <>
       <NavBar />
       <Routes>
-        <Route path="/signup" element={<SignUpPage />} />
-        <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<LandingPage />} />
         <Route path="/post/:postId" element={<ViewPostPage />} />
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route element={<MemberLayout />}>
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+        </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <Footer />
