@@ -1,5 +1,4 @@
-import { useState } from "react";
-import profile from "../assets/profile.jpg";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Menu, Linkedin, Github, Mail } from "lucide-react";
 import {
   DropdownMenu,
@@ -7,30 +6,46 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { getUser, logout } from "../lib/auth";
+import profile from "../assets/profile.jpg";
 
 export function NavBar() {
-  const login = "justify-center rounded-full border border-[#75716b] bg-white px-7 py-3 font-medium";
-  const signup = "justify-center rounded-full bg-[#26231e] px-7 py-3 font-medium text-white";
+  const navigate = useNavigate();
+  useLocation(); // ให้ Navbar อัปเดตเมื่อเปลี่ยนหน้า
+  const user = getUser();
+
+  function handleLogout() {
+    logout();
+    navigate("/login");
+  }
+
+  const items = user
+    ? [{ text: "Log out", action: handleLogout }]
+    : [
+        { text: "Log in", action: () => navigate("/login") },
+        { text: "Sign up", action: () => navigate("/signup") },
+      ];
 
   return (
     <header className="border-b border-[#dad6d1]">
       <nav className="flex h-12 items-center justify-between px-6 md:h-20 md:px-28">
-        <a href="/" className="text-2xl font-semibold">
-          hh<span className="text-[#12b279]">.</span>
-        </a>
+        <Link to="/" className="text-2xl font-semibold">hh<span className="text-[#12b279]">.</span></Link>
 
-        <div className="hidden gap-2 md:flex">
-          <button className={login}>Log in</button>
-          <button className={signup}>Sign up</button>
+        <div className="hidden items-center gap-2 md:flex">
+          {user && <span className="mr-2">{user.name}</span>}
+          {items.map((item) => (
+            <button key={item.text} onClick={item.action} className="cursor-pointer rounded-full border border-[#75716b] bg-white px-7 py-3 font-medium last:bg-[#26231e] last:text-white">
+              {item.text}
+            </button>
+          ))}
         </div>
 
         <DropdownMenu>
-          <DropdownMenuTrigger className="cursor-pointer md:hidden" aria-label="เมนู">
-            <Menu size={24} />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" sideOffset={12} className="flex w-screen flex-col gap-4 rounded-none bg-[#f9f8f6] px-6 py-8">
-            <DropdownMenuItem className={`${login} focus:bg-[#efeeeb]`}>Log in</DropdownMenuItem>
-            <DropdownMenuItem className={`${signup} focus:bg-[#43403b] focus:text-white`}>Sign up</DropdownMenuItem>
+          <DropdownMenuTrigger className="md:hidden" aria-label="เมนู"><Menu size={24} /></DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            {items.map((item) => (
+              <DropdownMenuItem key={item.text} onClick={item.action}>{item.text}</DropdownMenuItem>
+            ))}
           </DropdownMenuContent>
         </DropdownMenu>
       </nav>
