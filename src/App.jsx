@@ -4,6 +4,8 @@ import ArticleSection from "./components/ArticleSection";
 import ViewPostPage from "./pages/ViewPostPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import { Toaster } from "@/components/ui/sonner";
+import SignUpPage from "./pages/SignUpPage";
+import LoginPage from "./pages/LoginPage";
 
 function LandingPage() {
   const navigate = useNavigate();
@@ -34,6 +36,8 @@ function App() {
     <BrowserRouter>
       <NavBar />
       <Routes>
+        <Route path="/signup" element={<SignUpPage />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<LandingPage />} />
         <Route path="/post/:postId" element={<ViewPostPage />} />
         <Route path="*" element={<NotFoundPage />} />
