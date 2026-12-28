@@ -3,6 +3,7 @@ import { NavBar, HeroSection, Footer } from "./components/Sections";
 import ArticleSection from "./components/ArticleSection";
 import ViewPostPage from "./pages/ViewPostPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import { Toaster } from "@/components/ui/sonner";
 
 function LandingPage() {
   const navigate = useNavigate();
@@ -38,6 +39,7 @@ function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <Footer />
+      <Toaster position="bottom-right" />
     </BrowserRouter>
   );
 }
