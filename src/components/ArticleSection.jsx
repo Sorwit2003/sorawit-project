@@ -1,111 +1,140 @@
-import { Search } from "lucide-react";
+import { useState, useEffect } from "react";
+import axios from "axios";
 import BlogCard from "./BlogCard";
-import { useState } from "react";
-import ko1 from "../assets/firsttravelwebsite.jpg";
-import ko2 from "../assets/firstcontentcreator.jpg";
+import SearchBox from "./SearchBox";
+import { blogPosts } from "../data/blogPosts";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
+const categories = ["Highlight", "Web", "Content", "Cat", "Inspiration", "General"];
+const localOnly = ["Web", "Content"];
+const localTitles = new Set(blogPosts.map((post) => post.title));
 
-const posts = [
-  { id: 1, 
-    category: "Web",
-    image: ko1,
-    title: "First Travel Website Practice",
-    description: "Designing a simple, clean travel website from scratch, and responsive styling.",
-    date: "17 December 2026",
-    content: `      I wanted to practice React with something fun, so I built a small travel website that helps people decide where to go next.
-
-    The idea
-    The home page shows a list of places, each with a photo, a short description and tags. Visitors can type in the search box or click a tag to find trips they like.
-    
-    What I learned
-    I split the page into small components, such as the search bar and the trip list. This made the code easier to read and fix. I also learned how to use state so the results update while the user types.
-    
-    The challenge
-    Making the layout look good on both large and small screens took some trial and error. Testing often and changing one thing at a time helped a lot.
-    
-    What's next
-    I want to improve the mobile design, add a detail page for each place and make loading smoother. This is only my first version, and I am excited to keep building.`,
-    
-},
-  { id: 2,
-    category: "Content",
-    image: ko2,
-    title: "My Journey as a Beginner Content Creator", 
-    description: "Exploring storytelling, basic editing, and social media strategy from ground up.",
-    date: "15 December 2026",
-    content: `      I started making short videos because I wanted to try something new. I had no studio and little experience, just my phone and a few ideas.
-
-    Telling a story
-        At first I simply recorded and posted. Then I learned that a good video needs a clear beginning, middle and end. The first few seconds matter most, because viewers decide quickly whether to keep watching.
-
-    Basic editing
-        I practiced cutting slow parts, adding captions and choosing music that fits the mood. Small changes made my videos much easier to watch.
-
-    Social media strategy
-        I began checking my analytics to see which videos people watched, liked and shared. This helped me decide what to try next.
-
-    What I learned
-        Consistency is more important than perfection. Every post teaches me something, and I am still learning one video at a time.`,
-
-},
-];
-
-const categories = ["Highlight", "Web", "Content", "General"];
+const formatDate = (date) =>
+  new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 function ArticleSection({ onSelect }) {
-    const [category, setCategory] = useState("Highlight");
-    const [search, setSearch] = useState("");
-  
-    const filteredPosts = posts.filter(
-      (post) =>
-        (category === "Highlight" || post.category === category) &&
-        post.title.toLowerCase().includes(search.toLowerCase())
-        
-    );
+  const [category, setCategory] = useState("Highlight");
+  const [posts, setPosts] = useState([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(2);
+
+  useEffect(() => {
+    if (localOnly.includes(category)) return;
+    let ignore = false;
+
+    async function fetchPosts() {
+      setIsLoading(true);
+      try {
+        const { data } = await axios.get("https://blog-post-project-api.vercel.app/posts", {
+          params: { page, limit: 6, category: category === "Highlight" ? undefined : category },
+        });
+        if (ignore) return;
+        setPosts((prev) => (page === 1 ? data.posts : [...prev, ...data.posts]));
+        setHasMore(data.currentPage < data.totalPages);
+      } catch (error) {
+        console.error("Error fetching posts:", error);
+      } finally {
+        if (!ignore) setIsLoading(false);
+      }
+    }
+
+    fetchPosts();
+    return () => { ignore = true; };
+  }, [category, page]);
+
+  function changeCategory(name) {
+    if (name === category) return;
+    setCategory(name);
+    setPosts([]);
+    setPage(1);
+    setVisibleCount(2);
+    setHasMore(true);
+  }
+
+  const myPosts = blogPosts
+    .filter((post) => category === "Highlight" || post.category === category)
+    .map((post) => ({ ...post, key: `local-${post.id}` }));
+
+  const serverPosts = posts
+    .filter((post) => !localTitles.has(post.title))
+    .map((post) => ({ ...post, key: `server-${post.id}`, date: formatDate(post.date) }));
+
+  const shownPosts = [...myPosts, ...serverPosts];
+  const canFetch = !localOnly.includes(category) && hasMore;
+
+  function showMore() {
+    const nextCount = visibleCount + 6;
+    setVisibleCount(nextCount);
+    if (nextCount > shownPosts.length && canFetch) {
+      setPage((p) => p + 1);
+    }
+  }
+
   return (
     <section className="mx-auto max-w-[1200px] px-4 py-10">
       <h2 className="mb-6 text-2xl font-semibold">Latest articles</h2>
 
-      <div className="mb-8 flex flex-col gap-4 rounded-2xl bg-[#efeeeb] p-4 md:flex-row-reverse md:justify-between">
-        <label className="flex items-center gap-2 rounded-lg border border-[#dad6d1] bg-white px-4 py-2">
-    
-        <input
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search"
-        className="w-full outline-none"
-/>
-          <Search size={20} className="text-[#75716b]" />
-        </label>
+      <div className="mb-8 flex flex-col gap-4 rounded-2xl bg-[#efeeeb] p-4 md:flex-row-reverse md:items-center md:justify-between">
+        <SearchBox />
 
-        <div className="flex gap-2 overflow-x-auto">
-        {categories.map((name) => (
-  <button
-    key={name}
-    onClick={() => setCategory(name)}
-    className={`cursor-pointer rounded-lg px-4 py-2 ${category === name ? "bg-[#dad6d1]" : "text-[#75716b]"}`}
-  >
-    {name}
-  </button>
-))}
+        <div className="w-full md:hidden">
+          <p className="mb-1 text-[#75716b]">Category</p>
+          <Select value={category} onValueChange={changeCategory}>
+            <SelectTrigger className="h-12! w-full bg-white">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent alignItemWithTrigger={false}>
+              {categories.map((name) => (
+                <SelectItem key={name} value={name}>{name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="hidden space-x-2 md:flex">
+          {categories.map((name) => (
+            <button
+              key={name}
+              onClick={() => changeCategory(name)}
+              disabled={category === name}
+              className={`rounded-sm px-4 py-3 text-sm font-medium text-muted-foreground ${
+                category === name ? "bg-[#DAD6D1]" : "cursor-pointer hover:bg-[#F9F8F6]"
+              }`}
+            >
+              {name}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="grid gap-10 md:grid-cols-2 md:gap-5">
-        {filteredPosts.map((post) => (
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-5">
+        {shownPosts.slice(0, visibleCount).map((post) => (
           <BlogCard
-            onClick={() => onSelect(post)}
-            key={post.id}
+            key={post.key}
             image={post.image}
             category={post.category}
             title={post.title}
             description={post.description}
+            author="Sorawit Mahamadaree"
             date={post.date}
+            onClick={() => onSelect(post)}
           />
         ))}
       </div>
 
-      <button className="mx-auto mt-16 block font-medium underline">View more</button>
+      <div className="mt-16 text-center">
+        {isLoading ? (
+          <p>Loading...</p>
+        ) : (
+          (visibleCount < shownPosts.length || canFetch) && (
+            <button onClick={showMore} className="cursor-pointer font-medium underline">
+              View more
+            </button>
+          )
+        )}
+      </div>
     </section>
   );
 }

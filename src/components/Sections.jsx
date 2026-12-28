@@ -1,40 +1,84 @@
 import { useState } from "react";
-import { Menu, X, Linkedin, Github, Mail } from "lucide-react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Menu, Linkedin, Github, Mail } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { getUser, logout } from "../lib/auth";
 import profile from "../assets/profile.jpg";
+import { Bell, User, KeyRound, LogOut, ChevronDown } from "lucide-react";
+import Avatar from "./Avatar";
+const notifications = [
+  { id: 1, text: "Thompson P. published a new article.", time: "2 hours ago" },
+  { id: 2, text: "Jacob Lash commented on an article you commented on.", time: "12 September 2024" },
+];
 
 export function NavBar() {
-  const [isOpen, setIsOpen] = useState(false);
+  const navigate = useNavigate();
+  useLocation(); // ให้ Navbar อัปเดตเมื่อเปลี่ยนหน้า
+  const user = getUser();
+  const [unread, setUnread] = useState(true);
+  const go = (path) => () => navigate(path);
 
-  const loginStyle = "rounded-full border border-[#75716b] bg-white px-7 py-3 font-medium";
-  const signupStyle = "rounded-full bg-[#26231e] px-7 py-3 font-medium text-white";
+  function handleLogout() {
+    logout();
+    navigate("/login");
+  }
 
   return (
     <header className="border-b border-[#dad6d1]">
-      <nav className="flex h-12 items-center justify-between px-6 md:h-20 md:px-28">
-        <a href="/" className="text-2xl font-semibold">
-          hh<span className="text-[#12b279]">.</span>
-        </a>
+      <nav className="flex h-14 items-center justify-between px-6 md:h-20 md:px-28">
+        <Link to="/" className="text-2xl font-semibold">hh<span className="text-[#12b279]">.</span></Link>
 
-        <div className="hidden gap-2 md:flex">
-          <button className={loginStyle}>Log in</button>
-          <button className={signupStyle}>Sign up</button>
-        </div>
+        {user ? (
+          <div className="flex items-center gap-4">
+            <DropdownMenu onOpenChange={() => setUnread(false)}>
+              <DropdownMenuTrigger className="relative cursor-pointer" aria-label="การแจ้งเตือน">
+                <Bell size={22} />
+                {unread && <span className="absolute right-0 top-0 size-2 rounded-full bg-red-500" />}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-72">
+                {notifications.map((n) => (
+                  <DropdownMenuItem key={n.id} className="flex-col items-start">
+                    <span>{n.text}</span>
+                    <span className="text-xs text-orange-500">{n.time}</span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
 
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden"
-          aria-label={isOpen ? "ปิดเมนู" : "เปิดเมนู"}
-        >
-          {isOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex cursor-pointer items-center gap-2" aria-label="เมนูผู้ใช้">
+                <Avatar src={user.avatar} />
+                <span className="hidden md:inline">{user.name}</span>
+                <ChevronDown size={16} />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuItem onClick={go("/profile")}><User /> Profile</DropdownMenuItem>
+                <DropdownMenuItem onClick={go("/reset-password")}><KeyRound /> Reset password</DropdownMenuItem>
+                <DropdownMenuItem onClick={handleLogout}><LogOut /> Log out</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        ) : (
+          <>
+            <div className="hidden gap-2 md:flex">
+              <button onClick={go("/login")} className="cursor-pointer rounded-full border border-[#75716b] bg-white px-7 py-3">Log in</button>
+              <button onClick={go("/signup")} className="cursor-pointer rounded-full bg-[#26231e] px-7 py-3 text-white">Sign up</button>
+            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger className="md:hidden" aria-label="เมนู"><Menu size={24} /></DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onClick={go("/login")}>Log in</DropdownMenuItem>
+                <DropdownMenuItem onClick={go("/signup")}>Sign up</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        )}
       </nav>
-
-      {isOpen && (
-        <div className="flex flex-col gap-4 border-t border-[#dad6d1] px-6 py-8 md:hidden">
-          <button className={loginStyle}>Log in</button>
-          <button className={signupStyle}>Sign up</button>
-        </div>
-      )}
     </header>
   );
 }
